@@ -1,0 +1,326 @@
+/*
+ * The glass theme's material layer.
+ *
+ * Everything here is scoped to `[data-theme^='glass']`, so the drafting themes
+ * are untouched by any of it — the file can be deleted and the app is exactly
+ * what §8 describes.
+ *
+ * ── The rule that shapes this file ──────────────────────────────────
+ *
+ * **One blur per region, never per item.** `backdrop-filter` forces the
+ * compositor to sample and blur whatever sits behind an element; putting it on
+ * a list row means doing that 50,000 times, and §12's 60fps budget dies
+ * instantly. So frosting is applied to *containers* that do not scroll — the
+ * sidebar, the content region, the bay, dialogs, menus — and rows, tiles and
+ * plan lines stay plain, sitting on top of one already-frosted surface.
+ *
+ * That constraint happens to be the same advice the brief gives: use glass
+ * selectively, for cards, bars and overlays, not the whole screen.
+ *
+ * ── Accessibility ──────────────────────────────────────────────────
+ *
+ * Frost is decoration, and it is dropped entirely when the platform says the
+ * user does not want it: `prefers-reduced-transparency`, `prefers-contrast`,
+ * and browsers without `backdrop-filter` all get flat opaque surfaces with the
+ * same palette. Nothing becomes unreadable, and no meaning is carried by the
+ * blur alone.
+ */
+
+/* ------------------------------------------------------------------ *
+ * The backdrop — the only thing there is to blur
+ * ------------------------------------------------------------------ */
+
+:root[data-theme^='glass'] body {
+  /*
+   * Two soft blooms in the accent colours over the ground. Fixed rather than
+   * scrolling: the frost samples a still image, so nothing has to be recomputed
+   * as the file list moves.
+   */
+  background:
+    radial-gradient(58% 46% at 12% 6%, rgba(30, 110, 200, 0.26), transparent 62%),
+    radial-gradient(48% 42% at 92% 12%, rgba(184, 74, 22, 0.14), transparent 60%),
+    radial-gradient(60% 55% at 72% 96%, rgba(30, 110, 200, 0.18), transparent 64%),
+    var(--ground);
+  background-attachment: fixed;
+}
+
+:root[data-theme='glass-dark'] body {
+  background:
+    radial-gradient(58% 46% at 12% 6%, rgba(60, 130, 220, 0.3), transparent 62%),
+    radial-gradient(48% 42% at 92% 12%, rgba(220, 110, 50, 0.16), transparent 60%),
+    radial-gradient(60% 55% at 72% 96%, rgba(50, 120, 210, 0.22), transparent 64%),
+    var(--ground);
+  background-attachment: fixed;
+}
+
+/*
+ * The shell must not paint over the backdrop it exists to reveal — and it has
+ * to leave some of it *showing*. Frosted panels edge to edge read as flat
+ * tinted boxes; the material only becomes legible where the eye can compare
+ * the blurred surface against the sharp gradient beside it. Hence a real gutter
+ * rather than a hairline.
+ */
+:root[data-theme^='glass'] .shell {
+  background: transparent;
+  gap: var(--s2);
+  padding: var(--s2);
+}
+
+/* The slide-over sidebar owns the whole edge, so it drops the gutter. */
+@media (max-width: 860px) {
+  :root[data-theme^='glass'] .sidebar {
+    border-radius: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * The frosted regions
+ * ------------------------------------------------------------------ */
+
+/*
+ * The frost is a *separate, static layer behind the content* — never the
+ * element that holds the scrolling list.
+ *
+ * This is the second half of the one-blur-per-region rule, and it was measured
+ * rather than assumed. Putting `backdrop-filter` directly on `.main` costs
+ * nothing while the page is still, but `.pane` scrolls *inside* `.main`, so
+ * every frame changed that element's contents and the compositor re-ran the
+ * blur over the whole region: a 4k-row scroll measured a 33.3 ms median,
+ * exactly half the 60fps budget §12 asks for.
+ *
+ * A pseudo-element fixes it because it has no content of its own. What it
+ * samples — the fixed gradient on `body` — never changes either, so the blurred
+ * texture is generated once and simply composited from then on.
+ */
+:root[data-theme^='glass'] .sidebar,
+:root[data-theme^='glass'] .main,
+:root[data-theme^='glass'] .bay {
+  position: relative;
+  background: transparent;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  box-shadow: var(--glass-edge), var(--glass-lift);
+  isolation: isolate;
+}
+
+/*
+ * Frost the chrome. The sidebar and the bay both carry a live blur and both
+ * are free: removing either changed nothing in the measurements below.
+ */
+:root[data-theme^='glass'] .sidebar::before,
+:root[data-theme^='glass'] .bay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  pointer-events: none;
+}
+
+/*
+ * Tint the canvas — deliberately no blur on the region holding the file list.
+ *
+ * This was measured, three times, because the first two guesses were wrong.
+ * Scrolling 4,000 rows, median frame time:
+ *
+ *     glass as shipped ................ 33.3 ms
+ *     no backdrop-filter anywhere ..... 16.7 ms
+ *     gradient not fixed .............. 33.3 ms   (the gradient is free)
+ *     filter off .main only ........... 16.7 ms   <- the entire cost
+ *     filter off .sidebar only ........ 33.3 ms   (sidebar is free)
+ *     filter off .bay only ............ 33.3 ms   (bay is free)
+ *
+ * A live blur anywhere over the scrolling region doubles the frame time, even
+ * on a contentless pseudo-element behind it — Chromium re-evaluates the
+ * backdrop when anything in the stacking context scrolls. Moving the filter
+ * off the element did not help; only removing it did.
+ *
+ * Which is fine, because there was never anything to blur: what sits behind
+ * this region is a static gradient. A translucent fill with its own soft
+ * gradient is visually the same answer, computed once instead of every frame.
+ */
+:root[data-theme^='glass'] .main::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--glass-fill-strong) 92%, transparent),
+      var(--glass-fill)
+    );
+  pointer-events: none;
+}
+
+:root[data-theme^='glass'] .sidebar {
+  border-right: 1px solid var(--glass-border);
+}
+
+/*
+ * Chrome *inside* a frosted region is already sitting on frost, so it only
+ * needs a tint and a rule — a second backdrop-filter here would blur the blur.
+ */
+:root[data-theme^='glass'] .toolbar,
+:root[data-theme^='glass'] .status-line,
+:root[data-theme^='glass'] .list-head,
+:root[data-theme^='glass'] .brand {
+  background: transparent;
+  border-color: var(--rule);
+}
+
+:root[data-theme^='glass'] .list-head {
+  /*
+   * Opaque, not frosted. It is sticky inside the scrolling pane, so a
+   * backdrop-filter here would be recomputed on every scroll frame for the
+   * same reason `.main` could not carry one — and it has to stay readable as
+   * rows pass beneath it regardless.
+   */
+  background: var(--glass-fill-strong);
+}
+
+/* The scroll container stays transparent: the frost is on .main behind it. */
+:root[data-theme^='glass'] .pane {
+  background: transparent;
+}
+
+/* ------------------------------------------------------------------ *
+ * Things that float
+ * ------------------------------------------------------------------ */
+
+:root[data-theme^='glass'] .overlay-panel,
+:root[data-theme^='glass'] .menu,
+:root[data-theme^='glass'] .toast,
+:root[data-theme^='glass'] .banner,
+:root[data-theme^='glass'] .search-results {
+  background: var(--glass-fill-strong);
+  -webkit-backdrop-filter: blur(24px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(24px) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-edge), var(--shadow-float);
+}
+
+:root[data-theme^='glass'] .overlay-panel,
+:root[data-theme^='glass'] .menu {
+  border-radius: 14px;
+}
+
+:root[data-theme^='glass'] .toast {
+  border-radius: 10px;
+}
+
+/* The scrim behind a dialog gets its own light blur, so the page recedes. */
+:root[data-theme^='glass'] .overlay {
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+/* ------------------------------------------------------------------ *
+ * Controls — lifted, not flat
+ * ------------------------------------------------------------------ */
+
+:root[data-theme^='glass'] .btn,
+:root[data-theme^='glass'] .field,
+:root[data-theme^='glass'] .chip {
+  background: var(--glass-fill);
+  border-color: var(--glass-border);
+  border-radius: 8px;
+  box-shadow: var(--glass-edge);
+}
+
+:root[data-theme^='glass'] .btn:hover:not(:disabled) {
+  background: var(--glass-fill-strong);
+}
+
+:root[data-theme^='glass'] .btn--primary {
+  background: var(--cyano);
+  border-color: transparent;
+  box-shadow: var(--glass-lift);
+}
+
+:root[data-theme^='glass'] .nav-item {
+  border-radius: 8px;
+}
+
+:root[data-theme^='glass'] .nav-item[aria-current='true'] {
+  background: var(--cyano-wash);
+  box-shadow: var(--glass-edge);
+}
+
+/* Cards within panels: layered depth, one step above the panel they sit on. */
+:root[data-theme^='glass'] .sync-summary,
+:root[data-theme^='glass'] .sync-form,
+:root[data-theme^='glass'] .plan-list,
+:root[data-theme^='glass'] .settings-roots {
+  background: var(--glass-fill);
+  border-color: var(--glass-border);
+  border-radius: 10px;
+  box-shadow: var(--glass-edge);
+}
+
+/*
+ * Rows, tiles and plan lines are deliberately absent from every rule above.
+ * They repeat, and a backdrop-filter that repeats is a dropped frame.
+ */
+:root[data-theme^='glass'] .row,
+:root[data-theme^='glass'] .tile,
+:root[data-theme^='glass'] .plan-row {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* ------------------------------------------------------------------ *
+ * When frost is unwanted, or unavailable
+ * ------------------------------------------------------------------ */
+
+/*
+ * One opaque palette, reached three ways: the user asked for less
+ * transparency, the user asked for more contrast, or the browser cannot blur
+ * at all. In every case the layout is identical and only the material changes.
+ */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root[data-theme='glass'] {
+    --glass-fill: #f4f7fb;
+    --glass-fill-strong: #ffffff;
+    --panel: #f4f7fb;
+    --panel-raised: #ffffff;
+    --glass-border: rgba(23, 34, 48, 0.28);
+    --glass-edge: none;
+  }
+
+  :root[data-theme='glass-dark'] {
+    --glass-fill: #1a2432;
+    --glass-fill-strong: #212d3d;
+    --panel: #1a2432;
+    --panel-raised: #212d3d;
+    --glass-border: rgba(190, 215, 245, 0.32);
+    --glass-edge: none;
+  }
+
+  :root[data-theme^='glass'] body {
+    background: var(--ground);
+  }
+
+  :root[data-theme^='glass'] *,
+  :root[data-theme^='glass'] *::before,
+  :root[data-theme^='glass'] *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-theme='glass'] {
+    --glass-fill: #f4f7fb;
+    --glass-fill-strong: #ffffff;
+  }
+
+  :root[data-theme='glass-dark'] {
+    --glass-fill: #1a2432;
+    --glass-fill-strong: #212d3d;
+  }
+}

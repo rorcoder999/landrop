@@ -1,0 +1,40 @@
+{
+  "name": "landrop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Self-hosted cross-device file manager. LAN-first, no cloud.",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "//workspaces": "apps/mobile is deliberately NOT a workspace. React Native's Metro bundler resolves modules from a single node_modules tree, and hoisting its peer graph into the root conflicts with the web client's React. It installs on its own and consumes @landrop/shared through a file: dependency.",
+  "workspaces": [
+    "packages/*",
+    "apps/server",
+    "apps/web"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace @landrop/shared && npm run build --workspace @landrop/web",
+    "build:shared": "npm run build --workspace @landrop/shared",
+    "build:web": "npm run build --workspace @landrop/web",
+    "dev:web": "npm run dev --workspace @landrop/web",
+    "//start": "Rebuilds shared first: the server imports it from dist, and a stale dist fails at import time rather than at a test.",
+    "start": "npm run build:shared && npm start --workspace @landrop/server",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "//test:e2e": "Spawns the real server, which imports @landrop/shared from dist - so both packages must be built, not just the web client.",
+    "test:e2e": "npm run build && playwright test",
+    "//test:mobile": "apps/mobile is not a workspace, so it runs its own vitest over the logic that has no React Native import.",
+    "test:mobile": "npm --prefix apps/mobile test",
+    "test:all": "npm test && npm run test:mobile && npm run test:e2e",
+    "//verify:resume": "§15 item 3, for real: kills the server mid-upload and resumes. Minutes, not seconds, so it is not part of test:all. Pass --size to shrink it.",
+    "verify:resume": "npm run build:shared && node scripts/resume-check.mjs",
+    "typecheck": "tsc --noEmit -p packages/shared/tsconfig.json"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.0",
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2",
+    "vitest": "^4.1.10"
+  }
+}

@@ -1,0 +1,79 @@
+node_modules/
+dist/
+*.log
+
+# runtime state (never commit)
+landrop.db
+landrop.db-shm
+landrop.db-wal
+.landrop-tmp/
+.landrop-cache/
+
+# local overrides
+landrop.config.local.json
+.env
+.env.*
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+
+# Expo / React Native
+apps/mobile/.expo/
+apps/mobile/android/
+apps/mobile/ios/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Release signing. Keep these two files backed up somewhere off this machine:
+# Android refuses an update signed with a different key, so losing them means
+# the app can only ever be reinstalled fresh, never upgraded.
+apps/mobile/credentials/
+apps/mobile/build/
+# === added for GitHub upload ===
+# secrets / credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+keystore.properties
+local.properties
+# python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+*.egg-info/
+# node
+node_modules/
+dist/
+# gradle / android / platformio
+.gradle/
+.kotlin/
+.idea/
+build/
+.pio/
+# local data
+*.db
+*.db-shm
+*.db-wal
+*.sqlite3
+logs/
+*.log
+cache/
+.landrop-cache/
+landrop.config.json
+*.bak
+# os
+.DS_Store
+Thumbs.db

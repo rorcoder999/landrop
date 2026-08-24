@@ -1,0 +1,2672 @@
+/* ==================================================================
+ * Shell — §6 three regions, CSS grid, responsive to 360px
+ * ================================================================== */
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'sidebar main'
+    'sidebar bay';
+  height: 100%;
+  background: var(--ground);
+}
+
+.sidebar {
+  grid-area: sidebar;
+  background: var(--panel);
+  border-right: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.main {
+  grid-area: main;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.bay {
+  grid-area: bay;
+}
+
+/* Hidden until the sidebar becomes a slide-over. Declared before the media
+   query so the query's override actually wins the cascade. */
+.narrow-only {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'main'
+      'bay';
+  }
+
+  /* §6: the sidebar becomes a slide-over on narrow widths. */
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(84vw, var(--sidebar-w));
+    z-index: 40;
+    transform: translateX(-100%);
+    transition: transform var(--dur) var(--ease);
+    box-shadow: var(--shadow-float);
+  }
+
+  .sidebar[data-open='true'] {
+    transform: none;
+  }
+
+  .sidebar-scrim {
+    position: fixed;
+    inset: 0;
+    background: var(--overlay-scrim);
+    z-index: 39;
+  }
+
+  .narrow-only {
+    display: inline-grid;
+  }
+}
+
+/* ==================================================================
+ * Sidebar
+ * ================================================================== */
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  height: var(--toolbar-h);
+  padding: 0 var(--s3);
+  border-bottom: 1px solid var(--rule);
+  flex: 0 0 auto;
+}
+
+.brand h1 {
+  font-size: var(--text-base);
+  letter-spacing: 0.12em;
+}
+
+.brand .device {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.nav-group {
+  padding: var(--s3) var(--s2) var(--s1);
+}
+
+.nav-group > .eyebrow {
+  padding: 0 var(--s2) var(--s1);
+  display: block;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  width: 100%;
+  padding: var(--s1) var(--s2);
+  border-radius: var(--radius);
+  text-align: left;
+  font-size: var(--text-sm);
+  color: var(--ink);
+  border: 1px solid transparent;
+  min-height: 28px;
+}
+
+.nav-item:hover {
+  background: var(--row-hover);
+}
+
+.nav-item[aria-current='true'] {
+  background: var(--cyano-wash);
+  color: var(--ink);
+}
+
+.nav-item[data-drop='true'] {
+  border-color: var(--cyano);
+  background: var(--cyano-wash);
+}
+
+.nav-item .label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-item .flag {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+/* ==================================================================
+ * Toolbar — breadcrumb / search / view / sort
+ * ================================================================== */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--toolbar-h);
+  padding: var(--s1) var(--s3);
+  border-bottom: 1px solid var(--rule);
+  background: var(--panel);
+  flex-wrap: wrap;
+}
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  flex: 1 1 240px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.crumb {
+  font-family: var(--font-data);
+  font-size: var(--text-sm);
+  padding: 2px var(--s1);
+  border-radius: 2px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.crumb:last-child {
+  color: var(--ink);
+}
+
+.crumb:hover {
+  color: var(--cyano);
+}
+
+.crumb-sep {
+  color: var(--rule);
+  user-select: none;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  flex: 0 1 260px;
+  min-width: 140px;
+}
+
+.search-box input {
+  width: 100%;
+  border: 0;
+  background: none;
+  font-family: var(--font-data);
+  font-size: var(--text-sm);
+}
+
+.search-box input:focus {
+  outline: none;
+}
+
+.status-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s1) var(--s3);
+  border-top: 1px solid var(--rule);
+  background: var(--panel);
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  min-height: 26px;
+}
+
+/* ==================================================================
+ * File pane
+ * ================================================================== */
+
+.pane {
+  position: relative;
+  overflow: auto;
+  min-height: 0;
+  outline: none;
+}
+
+.pane[data-drop='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px dashed var(--cyano);
+  background: color-mix(in srgb, var(--cyano-wash) 55%, transparent);
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* --- List view --------------------------------------------------- */
+
+.list-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  align-items: center;
+  height: 28px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* Holds the sort button and the resize grip, which sits on the trailing edge. */
+.list-head-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  min-width: 0;
+}
+
+.list-head-cell[data-dragover='true'] {
+  box-shadow: inset 2px 0 0 var(--cyano);
+}
+
+.list-head button {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  padding: 0 var(--s2);
+  height: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/*
+ * Wider than it looks: the hit area is 9px so the edge is catchable, while the
+ * rule that appears on hover stays 1px like every other rule in the app.
+ */
+.col-grip {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  width: 9px;
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 1;
+}
+
+.col-grip::after {
+  content: '';
+  position: absolute;
+  top: 20%;
+  bottom: 20%;
+  left: 4px;
+  width: 1px;
+  background: var(--rule);
+}
+
+.col-grip:hover::after {
+  top: 0;
+  bottom: 0;
+  background: var(--cyano);
+}
+
+.list-head button:hover {
+  color: var(--cyano);
+}
+
+.list-head .sort-arrow {
+  font-size: 9px;
+}
+
+.rows {
+  position: relative;
+  width: 100%;
+}
+
+.row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: grid;
+  align-items: center;
+  height: var(--row-h);
+  border-bottom: 1px solid transparent;
+  cursor: default;
+  user-select: none;
+  contain: layout paint style;
+}
+
+.row:nth-child(even) {
+  background: var(--stripe);
+}
+
+.row:hover {
+  background: var(--row-hover);
+}
+
+.row[data-selected='true'] {
+  background: var(--cyano-wash);
+}
+
+.row[data-cursor='true'] {
+  box-shadow: inset 2px 0 0 var(--cyano);
+}
+
+/* §5: a cut source stays visible at 45% until the paste completes. */
+.row[data-cut='true'],
+.tile[data-cut='true'] {
+  opacity: 0.45;
+}
+
+.row[data-drop='true'] {
+  border: 1px solid var(--cyano);
+  background: var(--cyano-wash);
+}
+
+.cell {
+  padding: 0 var(--s2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell--name {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.cell--num {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  text-align: right;
+}
+
+.cell--when,
+.cell--type {
+  font-family: var(--font-data);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entry-icon {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  color: var(--ink-muted);
+}
+
+.row[data-selected='true'] .entry-icon,
+.row[data-dir='true'] .entry-icon {
+  color: var(--cyano);
+}
+
+.thumb-16 {
+  width: 16px;
+  height: 16px;
+  object-fit: cover;
+  border: 1px solid var(--rule);
+}
+
+.unreadable {
+  font-size: var(--text-xs);
+  color: var(--signal);
+  font-family: var(--font-data);
+}
+
+/* --- Grid view --------------------------------------------------- */
+
+.grid {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s3);
+  align-content: start;
+}
+
+.grid[data-density='0'] {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+.grid[data-density='1'] {
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+}
+.grid[data-density='2'] {
+  grid-template-columns: repeat(auto-fill, minmax(184px, 1fr));
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  padding: var(--s2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--panel);
+  user-select: none;
+  cursor: default;
+  min-width: 0;
+}
+
+.tile:hover {
+  border-color: var(--ink-muted);
+}
+
+.tile[data-selected='true'] {
+  border-color: var(--cyano);
+  background: var(--cyano-wash);
+}
+
+.tile[data-cursor='true'] {
+  box-shadow: inset 0 0 0 1px var(--cyano);
+}
+
+.tile[data-drop='true'] {
+  border-color: var(--cyano);
+  background: var(--cyano-wash);
+}
+
+.tile-figure {
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  background: var(--ground);
+  border: 1px solid var(--rule);
+  overflow: hidden;
+}
+
+.tile-figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tile-name {
+  font-size: var(--text-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile-meta {
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+/* --- Gallery view ------------------------------------------------ */
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--s4);
+  padding: var(--s4);
+  align-content: start;
+}
+
+.gallery .tile-figure {
+  aspect-ratio: 1;
+}
+
+/* --- Empty and error states -------------------------------------- */
+
+.empty {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--s3);
+  padding: var(--s6);
+  text-align: center;
+  color: var(--ink-muted);
+  height: 100%;
+}
+
+.empty p {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--ink);
+}
+
+.empty-actions {
+  display: flex;
+  gap: var(--s2);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Marquee drag-select on empty space. */
+.marquee {
+  position: absolute;
+  border: 1px solid var(--cyano);
+  background: color-mix(in srgb, var(--cyano-wash) 45%, transparent);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ==================================================================
+ * §7 Transfer Bay — the signature element
+ *
+ * A persistent rail. Every operation is a strip modelled on an air-traffic
+ * control paper flight strip: fixed height, operation glyph at the left,
+ * source -> destination in the mono face, live counter and rate right-aligned
+ * in tabular figures, and a hairline progress rule that fills along the
+ * strip's own bottom border rather than a separate bar.
+ * ================================================================== */
+
+.bay {
+  border-top: 1px solid var(--rule);
+  background: var(--panel);
+}
+
+.bay-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 0 var(--s3);
+  height: 30px;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+}
+
+.bay-head:hover {
+  background: var(--row-hover);
+}
+
+.bay-head .caret {
+  transition: transform var(--dur) var(--ease);
+  color: var(--ink-muted);
+}
+
+.bay-head[aria-expanded='true'] .caret {
+  transform: rotate(90deg);
+}
+
+.bay-aggregate {
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.bay-strips {
+  border-top: 1px solid var(--rule);
+  max-height: calc(var(--strip-h) * 4);
+  overflow-y: auto;
+}
+
+.strip {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--s2);
+  height: var(--strip-h);
+  padding: 0 var(--s3);
+  border-bottom: 1px solid var(--rule);
+  background: var(--panel);
+  /* Motion budget: entry and exit only. */
+  animation: strip-in var(--dur) var(--ease);
+}
+
+@keyframes strip-in {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+}
+
+.strip[data-exiting='true'] {
+  animation: strip-out var(--dur) var(--ease) forwards;
+}
+
+@keyframes strip-out {
+  to {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+}
+
+/* The progress rule *is* the bottom border. */
+.strip::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: var(--progress, 0%);
+  background: var(--signal);
+  transition: width 200ms linear;
+}
+
+.strip[data-state='done']::after,
+.strip[data-state='partial']::after {
+  background: var(--cyano);
+}
+
+/* Paused strips desaturate to ink-30%. */
+.strip[data-state='paused'] {
+  color: var(--ink-30);
+}
+
+.strip[data-state='paused'] .strip-glyph,
+.strip[data-state='paused'] .strip-paths,
+.strip[data-state='paused'] .strip-figures {
+  color: var(--ink-30);
+}
+
+.strip[data-state='paused']::after {
+  background: var(--ink-30);
+}
+
+/* Failed strips flip their left edge to the signal colour. */
+.strip[data-state='failed'],
+.strip[data-state='cancelled'] {
+  box-shadow: inset 3px 0 0 var(--signal);
+}
+
+.strip[data-state='awaiting_decision'] {
+  box-shadow: inset 3px 0 0 var(--cyano);
+}
+
+.strip-glyph {
+  display: grid;
+  place-items: center;
+  color: var(--ink-muted);
+}
+
+.strip-paths {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  font-family: var(--font-data);
+  font-size: var(--text-sm);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.strip-paths .arrow {
+  color: var(--ink-muted);
+  flex: 0 0 auto;
+}
+
+.strip-paths .path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.strip-kind {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  flex: 0 0 auto;
+}
+
+.strip-figures {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+  text-align: right;
+  color: var(--ink-muted);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.strip-actions {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.strip-error {
+  color: var(--signal);
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+}
+
+.bay-more {
+  padding: var(--s1) var(--s3);
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--rule);
+}
+
+/* ==================================================================
+ * Context menu — §8 allows a shadow here and on the preview overlay only
+ * ================================================================== */
+
+.menu {
+  position: fixed;
+  z-index: 60;
+  min-width: 224px;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: var(--s1);
+  background: var(--panel-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-float);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  width: 100%;
+  padding: var(--s1) var(--s2);
+  font-size: var(--text-sm);
+  text-align: left;
+  border-radius: 2px;
+}
+
+.menu-item:hover:not(:disabled) {
+  background: var(--cyano-wash);
+}
+
+/* §6: unavailable items disable, never hide. */
+.menu-item:disabled {
+  color: var(--ink-30);
+}
+
+.menu-item .shortcut {
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.menu-item:disabled .shortcut {
+  color: var(--ink-30);
+}
+
+.menu-sep {
+  height: 1px;
+  background: var(--rule);
+  margin: var(--s1) 0;
+}
+
+.menu-label {
+  padding: var(--s1) var(--s2);
+}
+
+/* ==================================================================
+ * Overlays — preview, dialogs, shortcut sheet
+ * ================================================================== */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  background: var(--overlay-scrim);
+  animation: fade var(--dur) var(--ease);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.overlay-panel {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-float);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 0;
+}
+
+.preview-panel {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.dialog {
+  place-self: center;
+  width: min(560px, calc(100vw - var(--s5)));
+  max-height: min(80vh, 720px);
+  border-radius: var(--radius);
+}
+
+.overlay-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s2) var(--s3);
+  border-bottom: 1px solid var(--rule);
+  min-height: var(--toolbar-h);
+}
+
+.overlay-head h2 {
+  font-size: var(--text-base);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.overlay-body {
+  overflow: auto;
+  min-height: 0;
+  padding: var(--s3);
+}
+
+.overlay-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s2);
+  padding: var(--s2) var(--s3);
+  border-top: 1px solid var(--rule);
+}
+
+.preview-stage {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--ground);
+  min-height: 0;
+  position: relative;
+}
+
+.preview-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  transform-origin: center;
+}
+
+.preview-stage video,
+.preview-stage audio {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.preview-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  color: var(--ink);
+}
+
+.preview-nav[data-side='left'] {
+  left: var(--s2);
+}
+.preview-nav[data-side='right'] {
+  right: var(--s2);
+}
+
+.editor-host {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+}
+
+.dirty-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal);
+  flex: 0 0 auto;
+}
+
+/* Shortcut sheet */
+.shortcut-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--s4);
+}
+
+.shortcut-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: 2px 0;
+  font-size: var(--text-sm);
+  border-bottom: 1px dotted var(--rule);
+}
+
+kbd {
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 0 4px;
+  background: var(--ground);
+  white-space: nowrap;
+}
+
+/* Properties list */
+.prop-row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: var(--s3);
+  padding: var(--s1) 0;
+  border-bottom: 1px dotted var(--rule);
+  font-size: var(--text-sm);
+}
+
+.prop-row dt {
+  color: var(--ink-muted);
+}
+
+.prop-row dd {
+  margin: 0;
+  font-family: var(--font-data);
+  word-break: break-all;
+}
+
+/* ==================================================================
+ * Pairing
+ * ================================================================== */
+
+.pair-screen {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: var(--s4);
+  background: var(--ground);
+}
+
+.pair-card {
+  display: grid;
+  gap: var(--s3);
+  width: min(380px, 100%);
+  padding: var(--s5);
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.pair-card h1 {
+  font-size: var(--text-lg);
+  letter-spacing: 0.12em;
+  margin: 0;
+}
+
+.pair-lede,
+.pair-note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.pair-note {
+  font-size: var(--text-xs);
+}
+
+.pair-field {
+  display: grid;
+  gap: var(--s1);
+}
+
+/* The PIN is data, so it is set in the mono face at a size you can read
+   across a desk. */
+.pin-input {
+  font-family: var(--font-data);
+  font-size: 26px;
+  letter-spacing: 0.32em;
+  text-align: center;
+  padding: var(--s2);
+}
+
+.pair-error {
+  margin: 0;
+  color: var(--signal);
+  font-size: var(--text-sm);
+}
+
+/* A share URL is data: mono, selectable, and wrapping rather than truncated —
+   a link you cannot see all of is a link you cannot check. */
+.share-url {
+  border: 1px solid var(--rule);
+  background: var(--ground);
+  border-radius: var(--radius);
+  padding: var(--s2);
+  font-size: var(--text-sm);
+  word-break: break-all;
+  user-select: all;
+}
+
+.nav-empty {
+  display: block;
+  padding: var(--s1) var(--s2);
+  font-size: var(--text-xs);
+  color: var(--ink-30);
+}
+
+.device-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--text-sm);
+}
+
+.device-row[data-revoked='true'] {
+  color: var(--ink-30);
+}
+
+.device-meta {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+/* --- Trash -------------------------------------------------------- */
+
+.trash-row {
+  justify-content: flex-start;
+  gap: var(--s3);
+  cursor: pointer;
+}
+
+.trash-row[data-selected='true'] {
+  background: var(--cyano-wash);
+}
+
+.trash-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The one irreversible control in the panel sits away from the safe one. */
+.overlay-foot .btn--danger {
+  margin-right: auto;
+}
+
+/* ==================================================================
+ * Toasts and the connection banner
+ * ================================================================== */
+
+.toasts {
+  position: fixed;
+  bottom: calc(var(--strip-h) + var(--s5));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  align-items: center;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s2) var(--s3);
+  background: var(--panel-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-float);
+  font-size: var(--text-sm);
+  pointer-events: auto;
+  max-width: min(560px, calc(100vw - var(--s4)));
+}
+
+.toast[data-tone='error'] {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s1) var(--s3);
+  background: var(--signal);
+  color: #fff;
+  font-size: var(--text-sm);
+}
+
+.banner .num {
+  opacity: 0.85;
+}
+
+/* Inline rename sits exactly where the name was. */
+.rename-input {
+  font: inherit;
+  font-family: var(--font-ui);
+  background: var(--panel-raised);
+  border: 1px solid var(--cyano);
+  border-radius: 2px;
+  padding: 1px var(--s1);
+  width: 100%;
+  min-width: 0;
+}
+
+/* Search results overlay */
+.search-results {
+  border-bottom: 1px solid var(--rule);
+  background: var(--panel);
+  max-height: 40vh;
+  overflow: auto;
+}
+
+.search-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s1) var(--s3);
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--rule);
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+}
+
+.chip {
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 0 var(--s2);
+  font-size: var(--text-xs);
+  font-family: var(--font-data);
+  background: var(--panel-raised);
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--cyano);
+  background: var(--cyano-wash);
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s1) var(--s3);
+  width: 100%;
+  text-align: left;
+  font-size: var(--text-sm);
+}
+
+.search-row:hover {
+  background: var(--row-hover);
+}
+
+.search-row .where {
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 45%;
+}
+
+/* --- Segmented control ------------------------------------------- */
+
+/* Two mutually exclusive states reading as one control, e.g. the markdown
+   rendered/source toggle. Buttons keep their own aria-pressed styling. */
+.segmented {
+  gap: 0;
+}
+
+.segmented .btn + .btn {
+  margin-left: -1px;
+}
+
+/* --- Rendered markdown (§6) --------------------------------------- */
+
+/*
+ * Prose, but still the drafting table: one accent colour, rules rather than
+ * shadows, and every literal — code, tables — in the mono face.
+ */
+.markdown {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  padding: var(--s5) var(--s6);
+  background: var(--panel);
+}
+
+.markdown > div {
+  max-width: 76ch;
+  margin: 0 auto;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4,
+.markdown h5,
+.markdown h6 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.25;
+  margin: var(--s5) 0 var(--s2);
+}
+
+.markdown > div > *:first-child {
+  margin-top: 0;
+}
+
+.markdown h1 {
+  font-size: 24px;
+  padding-bottom: var(--s2);
+  border-bottom: 1px solid var(--rule);
+}
+
+.markdown h2 {
+  font-size: 19px;
+  padding-bottom: var(--s1);
+  border-bottom: 1px solid var(--rule);
+}
+
+.markdown h3 {
+  font-size: var(--text-lg);
+}
+
+.markdown h4,
+.markdown h5,
+.markdown h6 {
+  font-size: var(--text-base);
+  color: var(--ink-muted);
+}
+
+.markdown p,
+.markdown ul,
+.markdown ol,
+.markdown blockquote,
+.markdown table,
+.markdown pre {
+  margin: 0 0 var(--s3);
+}
+
+.markdown ul,
+.markdown ol {
+  padding-left: var(--s5);
+}
+
+.markdown li {
+  margin: 0 0 var(--s1);
+}
+
+.markdown li > ul,
+.markdown li > ol {
+  margin: var(--s1) 0 0;
+}
+
+.markdown li.md-task {
+  list-style: none;
+  margin-left: calc(var(--s5) * -1);
+  padding-left: var(--s1);
+}
+
+.markdown li.md-task input {
+  margin-right: var(--s2);
+}
+
+.markdown a {
+  color: var(--cyano);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.markdown code {
+  font-family: var(--font-data);
+  font-size: 0.9em;
+  background: var(--ground);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 0 4px;
+}
+
+.markdown pre {
+  background: var(--ground);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: var(--s3);
+  overflow-x: auto;
+}
+
+.markdown pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.markdown blockquote {
+  border-left: 2px solid var(--cyano);
+  padding: 0 0 0 var(--s3);
+  color: var(--ink-muted);
+}
+
+.markdown blockquote > *:last-child {
+  margin-bottom: 0;
+}
+
+.markdown hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: var(--s5) 0;
+}
+
+.markdown img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+}
+
+/* §8: a missing image says so rather than leaving a broken glyph. */
+.markdown .md-missing {
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  border: 1px dashed var(--rule);
+  padding: 0 var(--s1);
+}
+
+.markdown table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--text-sm);
+}
+
+.markdown th,
+.markdown td {
+  border: 1px solid var(--rule);
+  padding: var(--s1) var(--s2);
+  text-align: left;
+}
+
+.markdown th {
+  background: var(--ground);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* §8: every number in the mono face, tables included. */
+.markdown td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==================================================================
+ * Sync (§10)
+ * ================================================================== */
+
+.sync-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--text-sm);
+}
+
+.sync-row[data-paused='true'] {
+  color: var(--ink-muted);
+}
+
+.sync-actions {
+  display: flex;
+  gap: var(--s1);
+  flex: 0 0 auto;
+}
+
+.sync-form {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s3);
+  border: 1px solid var(--cyano);
+  background: var(--ground);
+}
+
+.sync-form label {
+  display: grid;
+  gap: var(--s1);
+}
+
+.sync-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s3);
+}
+
+.sync-side {
+  display: grid;
+  gap: var(--s1);
+  align-content: start;
+}
+
+/* Two sides side by side stops meaning anything on a phone. */
+@media (max-width: 560px) {
+  .sync-sides {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- The dry run ------------------------------------------------- */
+
+.sync-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s4);
+  padding: var(--s3);
+  margin-bottom: var(--s3);
+  border: 1px solid var(--rule);
+  background: var(--ground);
+}
+
+.tally {
+  display: grid;
+  gap: 2px;
+}
+
+/* §8: every number in the mono face, tabular. */
+.tally .num {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-lg);
+}
+
+/* Deletions and conflicts are the two things worth flinching at. */
+.tally[data-tone='warn'] .num {
+  color: var(--signal);
+}
+
+.sync-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2) 0;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.plan-list {
+  border: 1px solid var(--rule);
+  max-height: 42vh;
+  overflow: auto;
+}
+
+.plan-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) minmax(0, 1.1fr) auto;
+  align-items: baseline;
+  gap: var(--s2);
+  padding: var(--s1) var(--s2);
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--text-sm);
+}
+
+.plan-row:last-child {
+  border-bottom: 0;
+}
+
+.plan-row:nth-child(even) {
+  background: var(--stripe);
+}
+
+.plan-action {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.plan-row[data-action='delete'] .plan-action,
+.plan-row[data-action='conflict'] .plan-action {
+  color: var(--signal);
+}
+
+.plan-row[data-action='copy'] .plan-action {
+  color: var(--cyano);
+}
+
+.plan-path,
+.plan-reason {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-reason {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.plan-bytes {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  text-align: right;
+}
+
+@media (max-width: 560px) {
+  .plan-row {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+  .plan-reason,
+  .plan-bytes {
+    grid-column: 2;
+    text-align: left;
+  }
+}
+
+/* ==================================================================
+ * Settings (§6)
+ * ================================================================== */
+
+.settings-group {
+  display: grid;
+  gap: var(--s1);
+  padding-bottom: var(--s4);
+}
+
+.settings-group + .settings-group {
+  border-top: 1px solid var(--rule);
+  padding-top: var(--s4);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding: var(--s2) 0;
+  font-size: var(--text-sm);
+  min-height: 34px;
+}
+
+.settings-roots {
+  display: grid;
+  gap: var(--s1);
+  padding: var(--s2) 0;
+}
+
+.settings-root {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+  font-size: var(--text-sm);
+}
+
+/* ==================================================================
+ * Activity — the §3.7 audit trail
+ * ================================================================== */
+
+.activity-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s2) var(--s3);
+  border-bottom: 1px solid var(--rule);
+  flex-wrap: wrap;
+}
+
+.activity-controls .field {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.activity-row {
+  display: grid;
+  grid-template-columns: 150px 132px minmax(0, 1fr) 120px 78px;
+  align-items: baseline;
+  gap: var(--s2);
+  padding: var(--s1) 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--text-sm);
+}
+
+/* A refusal is the interesting line in a log of a thousand reads. */
+.activity-row[data-bad='true'] .activity-result,
+.activity-row[data-bad='true'] .activity-action {
+  color: var(--signal);
+}
+
+.activity-when,
+.activity-action,
+.activity-who,
+.activity-result {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* §8: timestamps are numbers, so they line up. */
+.activity-when {
+  font-variant-numeric: tabular-nums;
+}
+
+.activity-paths {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .activity-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .activity-paths {
+    grid-column: 1 / -1;
+  }
+  .activity-who {
+    display: none;
+  }
+}
+
+/* ==================================================================
+ * Touch — the web client on a phone
+ *
+ * The browser is how a phone actually reaches LANDROP today, and §8's
+ * densities were drawn for a mouse. Everything below is scoped to
+ * `pointer: coarse`, so a desktop keeps the drafting density exactly as
+ * specified and a finger gets targets it can actually hit.
+ *
+ * Measured before writing: at 375px the app had 24 controls under the 44px
+ * touch guidance and a toolbar 142px tall — 17% of the viewport spent on
+ * chrome.
+ * ================================================================== */
+
+@media (pointer: coarse) {
+  :root {
+    /* §8's 34px row is a mouse row. A finger needs the whole 48. */
+    --row-h: 48px;
+    --toolbar-h: 52px;
+  }
+
+  .nav-item {
+    min-height: 44px;
+    padding: var(--s2);
+  }
+
+  .btn {
+    min-height: 44px;
+    padding: var(--s2) var(--s3);
+  }
+
+  /* The header sorts on tap, so it is a control and gets a control's height.
+     45 rather than 44: the 1px bottom rule is inside the border box, and the
+     button fills what is left. */
+  .list-head {
+    height: 45px;
+  }
+
+  .btn--icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* A bare input inside .search-box measured 19px tall — the box has the
+     border, so the field itself has to carry the height. */
+  .search-box {
+    min-height: 44px;
+  }
+
+  .search-box input {
+    min-height: 40px;
+  }
+
+  /* Checkboxes in Trash, Sync and Settings are 13px by default. */
+  input[type='checkbox'] {
+    width: 22px;
+    height: 22px;
+  }
+
+  .crumb {
+    padding: var(--s2) var(--s1);
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* The resize grip is a mouse affordance and cannot be hit with a finger;
+     the header still sorts on tap. */
+  .col-grip {
+    display: none;
+  }
+
+  /* Momentum scrolling, and no rubber-banding the whole page behind a pane. */
+  .pane,
+  .overlay-body,
+  .sidebar {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  /* A long press must not also raise the OS text-selection bubble. */
+  .row,
+  .tile,
+  .nav-item {
+    -webkit-touch-callout: none;
+  }
+
+  /* Selection mode: taps toggle instead of opening, so the pane says so. */
+  .pane[data-selecting='true'] .row[data-selected='true']::before,
+  .pane[data-selecting='true'] .tile[data-selected='true']::before {
+    content: '✓';
+    position: absolute;
+    left: var(--s2);
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: var(--text-sm);
+    color: var(--cyano);
+    z-index: 1;
+  }
+
+  .pane[data-selecting='true'] .row[data-selected='true'] .cell--name {
+    padding-left: var(--s5);
+  }
+}
+
+/* --- Narrow screens ---------------------------------------------- */
+
+@media (max-width: 560px) {
+  /*
+   * The toolbar wrapped to three rows at 375px. Search moves to its own line
+   * and the view switcher loses its labels, which brings it back to two.
+   */
+  .toolbar {
+    gap: var(--s1);
+    padding: var(--s1) var(--s2);
+  }
+
+  .search-box {
+    flex: 1 1 100%;
+    order: 3;
+  }
+
+  .crumbs {
+    flex: 1 1 auto;
+  }
+
+  /* Type and Modified are the first columns to go when there is no room. */
+  .list-head-cell:nth-child(n + 3),
+  .row .cell:nth-child(n + 3) {
+    display: none;
+  }
+
+  .list-head,
+  .row {
+    grid-template-columns: minmax(0, 1fr) 88px !important;
+  }
+}
+
+/*
+ * §8 quality floor, extended: on a notched phone the sidebar runs under the
+ * status bar and the transfer bay under the home indicator. `viewport-fit=cover`
+ * is already set in index.html, which is what makes these variables non-zero.
+ */
+@supports (padding: env(safe-area-inset-left)) {
+  .shell {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  .sidebar {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .bay,
+  .status-line {
+    padding-bottom: calc(var(--s1) + env(safe-area-inset-bottom));
+  }
+
+  .toasts {
+    bottom: calc(var(--strip-h) + var(--s5) + env(safe-area-inset-bottom));
+  }
+}
+
+/* The search toggle exists only where the field would cost a whole row. */
+.search-toggle {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .search-toggle {
+    display: inline-grid;
+    order: 2;
+  }
+
+  /* Collapsed by default; the toggle above reveals it. */
+  .toolbar:not([data-search='true']) .search-box {
+    display: none;
+  }
+}
+
+/* ==================================================================
+ * Remote screen
+ * ================================================================== */
+
+/*
+ * A definite height, not just a cap.
+ *
+ * The stage is the `1fr` row of .overlay-panel's grid, and a percentage
+ * max-height on the image only resolves if that row has a real size to
+ * resolve against. With only `max-height` the panel was content-sized, the
+ * row took whatever the image asked for, and the image asked for a viewport
+ * fraction — which is how a 16:10 desktop ended up taller than the box that
+ * was clipping it.
+ */
+.screen-panel {
+  width: min(96vw, 1400px);
+  height: 92vh;
+  max-height: 92vh;
+  /* The field that summons a phone's keyboard is parked against this. */
+  position: relative;
+}
+
+/*
+ * Flex, not grid, and the reason is `max-height: 100%` on the image.
+ *
+ * A grid whose single track is `auto` sizes that track to the content — so a
+ * percentage height on the child resolves against a height derived from the
+ * child itself, which is circular, and the browser resolves it to "no
+ * constraint". The image then kept its natural height and overflowed the stage
+ * by 118px on a 1440x900 laptop. A flex line takes the container's definite
+ * height, so the percentage has something real to resolve against.
+ */
+.screen-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  min-height: 0;
+  overflow: hidden;
+  /* The paused overlay is positioned against this. */
+  position: relative;
+  /* The pointer is driving another machine; say so with the cursor. */
+  touch-action: none;
+}
+
+.screen-stage[data-controlling='true'] {
+  cursor: crosshair;
+  outline: 2px solid var(--signal);
+  outline-offset: -2px;
+}
+
+.screen-stage img {
+  display: block;
+  /*
+   * Bounded by the *stage*, not by the viewport. Both constraints together
+   * scale the image down preserving its aspect ratio, so the whole desktop is
+   * always visible whatever shape it is — 16:10 on a 2:1 landscape phone
+   * letterboxes left and right, 16:10 on a portrait phone letterboxes top and
+   * bottom, and neither is cropped.
+   *
+   * Deliberately not `object-fit: contain`: that fills the element box and
+   * letterboxes *inside* it, so getBoundingClientRect would return the box
+   * rather than the picture, and every pointer coordinate would be offset by
+   * the size of the letterbox.
+   */
+  max-width: 100%;
+  max-height: 100%;
+  /* Nearest-neighbour would shimmer on a scaled JPEG. */
+  image-rendering: auto;
+  user-select: none;
+}
+
+.screen-foot {
+  justify-content: flex-start;
+}
+
+/* ==================================================================
+ * The screen panel's chrome
+ *
+ * Rebuilt because the first version put every control the panel owns into one
+ * flex row. On a 1440px laptop that wrapped to three lines; on a 390px phone
+ * the things pushed off the edge were Close and Take control. What is here now
+ * is what you touch *while watching* — control, sound, more room — and
+ * everything else is one tap away behind More.
+ * ================================================================== */
+
+.screen-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2);
+  border-bottom: 1px solid var(--rule);
+  background: var(--panel);
+  min-height: var(--toolbar-h);
+}
+
+.screen-act {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  flex: 0 0 auto;
+}
+
+/*
+ * The readout takes whatever is left and gives it all back first.
+ * `min-width: 0` is what lets it shrink instead of shoving the buttons off the
+ * end, which is exactly how the old bar lost its Close button.
+ */
+.screen-readout {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: right;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+/* Below this the labels are noise: five icons read faster than five words. */
+@media (max-width: 560px) {
+  .screen-act-label {
+    display: none;
+  }
+
+  .screen-act {
+    justify-content: center;
+    min-width: 44px;
+  }
+}
+
+/*
+ * A phone gives the panel the whole screen.
+ *
+ * At 390x844 the panel measured 374x776 — a dialog with a margin, floating
+ * over a file list nobody is looking at. Width is the expensive half of that
+ * margin: a 2560px desktop is scaled to fit it, so one pixel of panel width
+ * is nearly seven pixels of desktop.
+ *
+ * `dvh` rather than `vh`, because a phone's URL bar is part of the viewport
+ * until it is not. `vh` freezes at the taller of the two measurements and
+ * puts the bottom of the panel underneath the browser's own chrome.
+ */
+@media (max-width: 560px) {
+  .screen-panel {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  /*
+   * The hint costs 49px of a phone — two wrapped lines — to say something
+   * that is only true while you are *not* controlling, which is exactly when
+   * you are trying to read the picture. Taking control announces itself in a
+   * toast, and the sentence is repeated in the menu for anyone who wants it.
+   */
+  .screen-foot {
+    display: none;
+  }
+}
+
+/* --- The settings menu ---------------------------------------------- */
+
+.screen-menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+}
+
+.screen-menu {
+  position: absolute;
+  top: calc(var(--toolbar-h) + var(--s1));
+  right: var(--s2);
+  z-index: 60;
+  min-width: 260px;
+  max-width: min(320px, calc(100vw - var(--s4)));
+}
+
+.screen-menu-row {
+  display: flex;
+  gap: var(--s1);
+  padding: 0 var(--s2) var(--s2);
+}
+
+.screen-menu-row .btn {
+  flex: 1;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.screen-menu-row .btn[aria-pressed='true'] {
+  border-color: var(--cyano);
+  background: var(--cyano-wash);
+}
+
+.screen-menu-select {
+  width: calc(100% - var(--s4));
+  margin: 0 var(--s2) var(--s2);
+  min-height: 44px;
+}
+
+.screen-menu .menu-item {
+  min-height: 44px;
+}
+
+.screen-menu-stats,
+.screen-menu-hint {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  white-space: normal;
+}
+
+/*
+ * On a phone the popover becomes a sheet against the bottom edge, where a
+ * thumb is. A menu anchored under a top bar on a 390x844 screen is the one
+ * place a thumb cannot comfortably reach.
+ */
+@media (max-width: 560px) {
+  .screen-menu {
+    position: fixed;
+    inset: auto 0 0 0;
+    max-width: none;
+    border-radius: var(--radius) var(--radius) 0 0;
+    max-height: 70vh;
+    padding-bottom: max(var(--s2), env(safe-area-inset-bottom));
+  }
+}
+
+/*
+ * The paused overlay sits over the last frame rather than replacing it.
+ *
+ * Blanking the stage would say "disconnected", which is a different and more
+ * alarming thing than "the person at that machine stopped sharing for a
+ * moment". The stale picture behind it is the truth: that is what was there
+ * when sharing stopped.
+ */
+.screen-paused {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--overlay-scrim);
+  color: #fff;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+/*
+ * The touch key bar.
+ *
+ * Wraps rather than scrolls: a row you have to scroll sideways to find Escape
+ * in is a row where Escape may as well not be there. It is only ever shown on
+ * a coarse pointer, so the space it takes is space a phone was not using for
+ * a keyboard it does not have.
+ */
+.screen-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s3);
+  padding: var(--s2);
+  border-top: 1px solid var(--rule);
+  background: var(--panel);
+  /* The shortcuts popover opens upward from here, so it anchors here. */
+  position: relative;
+}
+
+/*
+ * Grouped, because the row means three different things at once: what is held,
+ * what to press, and what to send. Ungrouped it read as one undifferentiated
+ * run of sixteen buttons and you had to read every label to find anything.
+ */
+.key-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+
+/* The shortcuts sit at the far end, where they are the same distance away
+   whether or not the touch keys before them are rendered. */
+.key-group--end {
+  margin-left: auto;
+}
+
+.screen-shortcuts {
+  position: absolute;
+  right: var(--s2);
+  bottom: calc(100% + var(--s1));
+  z-index: 60;
+  min-width: 260px;
+}
+
+.screen-shortcuts .menu-item {
+  min-height: 44px;
+}
+
+/*
+ * On a phone the key bar floats over the picture rather than taking a row
+ * from it.
+ *
+ * Landscape is the shape a phone is actually held in to watch a desktop, and
+ * it is where this was worst: seventeen caps wrap to two rows, 101px of a
+ * 390px-tall viewport, and with the top bar that measured 40% chrome — at the
+ * exact moment the picture matters most. Floating costs the bottom strip of
+ * the far desktop, which is its taskbar, and gives back the other quarter of
+ * the screen. It is what full screen already does, for the same reason.
+ */
+@media (max-width: 560px), (max-height: 460px) and (orientation: landscape) {
+  .screen-keys {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    border-top: 0;
+    background: var(--overlay-scrim);
+    backdrop-filter: blur(8px);
+    padding-bottom: max(var(--s2), env(safe-area-inset-bottom));
+  }
+
+  /* Packed rather than pushed: `margin-left: auto` alone forces a second row. */
+  .key-group--end {
+    margin-left: 0;
+  }
+}
+
+/* On a phone it is a sheet against the bottom edge, like the settings menu. */
+@media (max-width: 560px) {
+
+  .screen-shortcuts {
+    position: fixed;
+    inset: auto 0 0 0;
+    min-width: 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+    max-height: 70vh;
+    padding-bottom: max(var(--s2), env(safe-area-inset-bottom));
+  }
+}
+
+.screen-keys .key-cap {
+  /* 44px both ways, the same floor every other touch target here clears. */
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A latched modifier is on until the next key, so it has to look held. */
+.screen-keys .key-cap[aria-pressed='true'] {
+  border-color: var(--cyano);
+  background: var(--cyano-wash);
+  color: var(--ink);
+}
+
+/*
+ * The field that exists so a soft keyboard will open.
+ *
+ * Not `display: none` and not `visibility: hidden` — either one makes it
+ * unfocusable, and an unfocusable field summons no keyboard. It is one
+ * transparent pixel parked out of the way instead, which every platform
+ * accepts as a real focus target.
+ */
+.screen-typing {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  resize: none;
+  /* iOS zooms the whole page in on a focused field under 16px. */
+  font-size: 16px;
+}
+
+/*
+ * Zoom is a transform on a picture that keeps its layout size.
+ *
+ * This used to be a scroll container holding the image at its natural size,
+ * which is why there were only two positions to be in: fitted, or 1:1 with a
+ * sixth of a 2560px desktop on a phone. A transform gives the whole range,
+ * composites without reflow, and leaves every measurement taken off the
+ * image — capture width, pointer mapping, the fit itself — still true.
+ */
+.screen-stage img {
+  transform-origin: center center;
+  will-change: transform;
+}
+
+/*
+ * Every gesture on the picture belongs to this panel, at every moment.
+ *
+ * Controlling, a drag is the far pointer; released, it is the zoom. Leaving
+ * the browser's own pan and pinch switched on for the released half meant a
+ * pinch zoomed the *page* — chrome, bar and all — which is a different and
+ * much worse thing than zooming the desktop you are looking at.
+ */
+.screen-stage {
+  touch-action: none;
+}
+
+/*
+ * While controlling, the pointer belongs to the other machine, so the browser
+ * must not interpret a drag as a scroll or a pinch. Released, the usual
+ * gestures come back — which is how you read a 1707px desktop on a phone.
+ */
+.screen-stage[data-controlling='true'] {
+  touch-action: none;
+}
+
+
+/* --- Remote screen in full screen --------------------------------- */
+
+/*
+ * Full screen means the picture gets the whole screen.
+ *
+ * It did not before: the bar and the foot stayed put, so on a 390px-tall phone
+ * in landscape a third of "full screen" was still chrome — which is the one
+ * shape people actually hold a phone in to look at a desktop, and the one
+ * where it mattered most. The stage is the whole panel now and the bar floats
+ * over it, so hiding the bar costs the picture nothing and gains it everything.
+ */
+.screen-panel:fullscreen {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100vh;
+  max-height: 100vh;
+  border-radius: 0;
+  display: block;
+  position: relative;
+}
+
+.screen-panel:fullscreen .screen-stage {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+}
+
+.screen-panel:fullscreen .screen-stage[data-fit='true'] img {
+  max-height: 100%;
+}
+
+/* Floating, translucent, and out of the way when it is not wanted. */
+.screen-panel:fullscreen .screen-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  border-bottom: 0;
+  background: var(--overlay-scrim);
+  backdrop-filter: blur(8px);
+  transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
+}
+
+.screen-panel:fullscreen[data-chrome='false'] .screen-bar {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The key bar floats too, so it costs the picture nothing until it is needed. */
+.screen-panel:fullscreen .screen-keys {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  border-top: 0;
+  background: var(--overlay-scrim);
+  backdrop-filter: blur(8px);
+  padding-bottom: max(var(--s2), env(safe-area-inset-bottom));
+}
+
+/* The strip that brings the bar back. Listens; never swallows. */
+.screen-wake {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  z-index: 4;
+  /* No background, no capture: the click underneath still lands. */
+  background: transparent;
+}
+
+.screen-panel:fullscreen[data-chrome='false'] .screen-wake::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/*
+ * Short and wide — a phone in landscape. Every row of pixels counts, so the
+ * panel takes the whole screen even before full screen is asked for, and the
+ * bar gives up its padding.
+ */
+@media (max-height: 460px) and (orientation: landscape) {
+  .screen-panel {
+    width: 100vw;
+    height: 100vh;
+    /* See the dvh note above: a phone's URL bar is part of the viewport
+       until it is not, and landscape is where it retracts. */
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .screen-foot {
+    display: none;
+  }
+
+  .screen-bar {
+    min-height: 0;
+    padding: var(--s1) var(--s2);
+  }
+
+  .screen-keys {
+    padding: var(--s1) var(--s2);
+  }
+}
+
+/* ==================================================================
+ * Command palette
+ * ================================================================== */
+
+/*
+ * Sits high rather than centred: the list grows downward as you type, and a
+ * vertically centred palette makes the whole thing jump on every keystroke.
+ */
+.palette {
+  width: min(92vw, 620px);
+  max-height: min(70vh, 560px);
+  margin-top: 12vh;
+  align-self: start;
+}
+
+.palette-input {
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  padding: var(--s3) var(--s4);
+  font-family: var(--font-ui);
+  font-size: var(--text-lg);
+  color: var(--ink);
+  width: 100%;
+}
+
+.palette-input:focus {
+  outline: none;
+}
+
+.palette-list {
+  overflow-y: auto;
+  padding: var(--s1);
+  min-height: 0;
+}
+
+.palette-group {
+  padding: var(--s2) var(--s2) var(--s1);
+}
+
+.palette-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding: var(--s2);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  cursor: default;
+}
+
+/* The cursor is the selection here — there is no hover state to compete. */
+.palette-row[aria-selected='true'] {
+  background: var(--cyano-wash);
+  box-shadow: inset 2px 0 0 var(--cyano);
+}
+
+/* §6: unavailable commands disable and say why; they never disappear. */
+.palette-row[data-disabled='true'] .palette-title {
+  color: var(--ink-30);
+}
+
+.palette-row[data-disabled='true'] .palette-hint {
+  color: var(--signal);
+}
+
+.palette-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette-hint {
+  flex: 0 0 auto;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.palette-empty {
+  padding: var(--s4);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.palette-foot {
+  display: flex;
+  gap: var(--s4);
+  padding: var(--s1) var(--s4);
+  border-top: 1px solid var(--rule);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+/* ==================================================================
+ * Batch rename
+ * ================================================================== */
+
+.rename-panel {
+  width: min(94vw, 860px);
+  height: min(88vh, 720px);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.rename-rule {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s3);
+  padding: var(--s3);
+  border-bottom: 1px solid var(--rule);
+  background: var(--ground);
+}
+
+.rename-rule label {
+  display: grid;
+  gap: var(--s1);
+  align-content: start;
+  min-width: 0;
+}
+
+.rename-check {
+  display: flex !important;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--text-sm);
+  align-self: end;
+  padding-bottom: var(--s1);
+}
+
+.rename-preview {
+  padding: 0;
+}
+
+/*
+ * Old name, arrow, new name. The whole point of the dialog is this column
+ * being readable, so both names are mono and the arrow is the only decoration.
+ */
+.rename-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--s2);
+  padding: var(--s1) var(--s3);
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--text-sm);
+}
+
+/* A row the rule does not touch recedes rather than shouting. */
+.rename-row[data-changed='false'] {
+  color: var(--ink-30);
+}
+
+.rename-row[data-problem='true'] {
+  background: color-mix(in srgb, var(--signal) 10%, transparent);
+}
+
+.rename-from,
+.rename-to {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rename-row[data-changed='true'] .rename-to {
+  color: var(--cyano);
+}
+
+.rename-arrow {
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.rename-problem {
+  font-size: var(--text-xs);
+  color: var(--signal);
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .rename-rule {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rename-row {
+    grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr);
+  }
+
+  .rename-problem {
+    grid-column: 1 / -1;
+  }
+}
+
+/*
+ * The far machine's pointer.
+ *
+ * Positioned by the component against the picture, so all this does is put
+ * the arrow's tip on the coordinate rather than its top-left corner, and keep
+ * it out of the way of every gesture underneath it.
+ *
+ * No transition. The position arrives at 30 Hz already; easing it would put
+ * the drawn pointer behind the real one by exactly the easing duration, which
+ * is the opposite of the problem this solves.
+ */
+.screen-cursor {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  /*
+   * The hotspot is the arrow's tip, and the tip is not the element's corner:
+   * the path starts at (1,1) of a 12x19 viewBox drawn at 20x32, so the tip
+   * sits 1.67px right and 1.68px down from the box. That padding is the room
+   * the outline needs; this takes it back off. Measured as a constant 1.5px
+   * bias across four targets before it was exact.
+   */
+  transform: translate(-1.67px, -1.68px);
+  line-height: 0;
+}
+
+.screen-cursor svg {
+  display: block;
+  /* It has its own outline; a drop shadow as well is what makes a cursor
+     look like a sticker sitting on the picture rather than part of it. */
+  filter: drop-shadow(0 1px 2px rgba(20, 24, 27, 0.45));
+}
+
+/*
+ * On touch the finger is somewhere else entirely — that is what a virtual
+ * trackpad means — so the arrow needs finding rather than merely following.
+ */
+.screen-cursor[data-ring='true']::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: -14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid var(--cyano);
+  background: rgb(30 78 140 / 12%);
+}

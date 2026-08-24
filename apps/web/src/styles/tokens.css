@@ -1,0 +1,178 @@
+/*
+ * LANDROP design tokens — §8.
+ *
+ * Direction: engineering drawing. A drafting table and a cyanotype print, not a
+ * consumer cloud app. Dense, precise, quiet. Every number is in a tabular mono
+ * face, without exception: sizes, paths, timestamps, checksums, byte counters.
+ *
+ * Light is the default; both themes ship.
+ */
+
+:root,
+:root[data-theme='light'] {
+  /* Light — "drafting" */
+  --ground: #e9e7e0; /* paper */
+  --panel: #f7f6f2; /* work surface */
+  --rule: #c6c3b8; /* pencil rule */
+  --ink: #14181b; /* primary text */
+  --ink-muted: #5c6469;
+  --cyano: #1e4e8c; /* primary action, selection, links */
+  --cyano-wash: #c9d6e8; /* selection fill, drop target */
+  --signal: #b84a16; /* in-flight transfers, destructive confirm */
+
+  /* Derived. Kept here so a theme is one block to read. */
+  --ink-30: rgba(20, 24, 27, 0.3);
+  --panel-raised: #fdfcfa;
+  --overlay-scrim: rgba(20, 24, 27, 0.42);
+  --shadow-float: 0 8px 24px rgba(20, 24, 27, 0.18);
+  --row-hover: rgba(20, 24, 27, 0.04);
+  --stripe: rgba(20, 24, 27, 0.02);
+}
+
+:root[data-theme='dark'] {
+  /* Dark — "night bench" */
+  --ground: #131619;
+  --panel: #1a1f23;
+  --rule: #2c3339;
+  --ink: #e6e4dd;
+  --ink-muted: #8a9299;
+  --cyano: #6fa3e0;
+  --cyano-wash: #1e3550;
+  --signal: #e2743c;
+
+  --ink-30: rgba(230, 228, 221, 0.3);
+  --panel-raised: #212830;
+  --overlay-scrim: rgba(5, 7, 9, 0.62);
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --row-hover: rgba(230, 228, 221, 0.05);
+  --stripe: rgba(230, 228, 221, 0.02);
+}
+
+/*
+ * Glass — "lens".
+ *
+ * The opt-in third theme. It changes the *material*, not the identity: the
+ * cyanotype accent, the mono numerals and the 1px rules all survive, but
+ * surfaces become frosted and layered instead of flat paper.
+ *
+ * Frosting only works if there is something behind it worth blurring, so this
+ * theme is the one place `--ground` is a gradient rather than a flat fill.
+ *
+ * Contrast is not traded away for the effect: ink stays near-black and the
+ * frost sits at 62%+ opacity, which keeps body text past 7:1 over every part
+ * of the backdrop below.
+ */
+:root[data-theme='glass'] {
+  --ground: #ccd9e8;
+  --panel: rgba(255, 255, 255, 0.62);
+  --rule: rgba(23, 34, 48, 0.14);
+  --ink: #0d1520;
+  --ink-muted: #4a5866;
+  --cyano: #14508f;
+  --cyano-wash: rgba(30, 110, 200, 0.16);
+  --signal: #ad3f0e;
+
+  --ink-30: rgba(13, 21, 32, 0.32);
+  --panel-raised: rgba(255, 255, 255, 0.76);
+  --overlay-scrim: rgba(16, 28, 42, 0.34);
+  --shadow-float: 0 16px 40px rgba(14, 26, 42, 0.22), 0 2px 8px rgba(14, 26, 42, 0.12);
+  --row-hover: rgba(20, 80, 143, 0.07);
+  --stripe: rgba(255, 255, 255, 0.28);
+
+  /* --- The frosting itself ---------------------------------------- */
+
+  /* Chrome: sidebar, toolbar, transfer bay, status line. */
+  --glass-fill: rgba(255, 255, 255, 0.6);
+  /* Things that float above chrome and need to stay readable over anything. */
+  --glass-fill-strong: rgba(255, 255, 255, 0.82);
+  --glass-blur: 20px;
+  --glass-saturate: 165%;
+  --glass-border: rgba(255, 255, 255, 0.55);
+  /* The lens edge: a bright inner top line and a dim inner bottom one. */
+  --glass-edge:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -1px 0 rgba(14, 26, 42, 0.06);
+  --glass-lift: 0 8px 28px rgba(14, 26, 42, 0.16);
+}
+
+/* A darker lens, for anyone who wants frost without the glare. */
+:root[data-theme='glass-dark'] {
+  --ground: #0f1622;
+  --panel: rgba(28, 38, 52, 0.62);
+  --rule: rgba(190, 210, 235, 0.16);
+  --ink: #eef3f9;
+  --ink-muted: #9fb0c2;
+  --cyano: #7cb2ee;
+  --cyano-wash: rgba(124, 178, 238, 0.2);
+  --signal: #ef8a4e;
+
+  --ink-30: rgba(238, 243, 249, 0.34);
+  --panel-raised: rgba(38, 50, 68, 0.78);
+  --overlay-scrim: rgba(4, 8, 14, 0.56);
+  --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --row-hover: rgba(160, 200, 245, 0.08);
+  --stripe: rgba(255, 255, 255, 0.03);
+
+  --glass-fill: rgba(30, 41, 57, 0.6);
+  --glass-fill-strong: rgba(30, 41, 57, 0.84);
+  --glass-blur: 20px;
+  --glass-saturate: 150%;
+  --glass-border: rgba(190, 215, 245, 0.16);
+  --glass-edge:
+    inset 0 1px 0 rgba(230, 244, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+  --glass-lift: 0 8px 28px rgba(0, 0, 0, 0.42);
+}
+
+/*
+ * There is deliberately no `prefers-color-scheme` fallback. §8 says light is
+ * the default, so dark is only ever reached by the user asking for it, and
+ * index.html stamps data-theme before first paint.
+ */
+
+:root {
+  /* Type */
+  --font-display: 'Archivo', system-ui, sans-serif;
+  --font-ui: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-data: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 14px;
+  --text-lg: 16px;
+  --leading: 1.45;
+
+  /* Geometry — 8px scale, 4px radius maximum, 1px rules. */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+
+  --radius: 4px;
+  --row-h: 34px; /* §8: list view row height */
+  --toolbar-h: 44px;
+  --sidebar-w: 232px;
+  --strip-h: 46px;
+
+  /* Motion budget: strip entry/exit only, 180ms. */
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --dur: 180ms;
+}
+
+/* §8 quality floor: honour prefers-reduced-motion by removing motion, not by
+   shortening it. Slides become instant state changes. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur: 0.01ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

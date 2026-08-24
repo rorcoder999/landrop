@@ -1,0 +1,159 @@
+{
+  "expo": {
+    "name": "LANDROP",
+    "slug": "landrop",
+    "version": "0.1.0",
+    "orientation": "default",
+    "scheme": "landrop",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "icon": "./assets/icon.png",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-system-ui",
+      "./plugins/with-release-signing.js",
+      "./plugins/with-long-path-cmake.js",
+      [
+        "react-native-edge-to-edge",
+        {
+          "//": "SDK 52 has no `android.edgeToEdgeEnabled`; that key arrived in 53. This is how the system bars stop reserving space, which is what lets content scroll under the glass header and tab bar.",
+          "android": {
+            "parentTheme": "Default",
+            "enforceNavigationBarContrast": false
+          }
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "//": "The mark on the app's own ground colour, so launch does not flash white before the dark UI arrives.",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#EEF1F8",
+          "dark": {
+            "backgroundColor": "#070A11"
+          }
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "//": "compileSdk 35 is what Expo SDK 52 expects. The NDK is deliberately NOT pinned here: the template sets `ndkVersion` in android/build.gradle and every library module reads it from the root project, so overriding it in one place only desynchronises the app module from react-native-reanimated's C++ build.",
+            "compileSdkVersion": 35,
+            "targetSdkVersion": 35,
+            "minSdkVersion": 24,
+            "buildToolsVersion": "35.0.0"
+          }
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "LANDROP uses the camera only to scan a pairing QR code."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "LANDROP saves downloads to your photo library when you ask it to.",
+          "savePhotosPermission": "LANDROP saves downloads to your photo library when you ask it to.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "LANDROP sends the photos you pick to your own computer."
+        }
+      ],
+      "expo-asset",
+      "expo-font"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "dev.landrop.app",
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "LANDROP finds your computer on this network. Nothing leaves your local network.",
+        "NSBonjourServices": [
+          "_landrop._tcp"
+        ],
+        "NSAppTransportSecurity": {
+          "//": "A self-hosted server on a LAN has no public certificate, so plain HTTP to local addresses has to be allowed.",
+          "NSAllowsLocalNetworking": true
+        }
+      }
+    },
+    "android": {
+      "package": "dev.landrop.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#5B7CFF"
+      },
+      "permissions": [
+        "INTERNET",
+        "ACCESS_NETWORK_STATE",
+        "ACCESS_WIFI_STATE",
+        "CHANGE_WIFI_MULTICAST_STATE"
+      ],
+      "usesCleartextTraffic": true,
+      "intentFilters": [
+        {
+          "//": "§9: the phone's own share sheet can send into LANDROP from any app.",
+          "action": "SEND",
+          "category": [
+            "DEFAULT"
+          ],
+          "data": [
+            {
+              "mimeType": "*/*"
+            }
+          ]
+        },
+        {
+          "action": "SEND_MULTIPLE",
+          "category": [
+            "DEFAULT"
+          ],
+          "data": [
+            {
+              "mimeType": "*/*"
+            }
+          ]
+        },
+        {
+          "//": "Opens the pairing screen from the server's QR code.",
+          "action": "VIEW",
+          "autoVerify": false,
+          "category": [
+            "DEFAULT",
+            "BROWSABLE"
+          ],
+          "data": [
+            {
+              "scheme": "landrop",
+              "host": "pair"
+            }
+          ]
+        }
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "00000000-0000-0000-0000-000000000000"
+      }
+    }
+  }
+}

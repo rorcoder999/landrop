@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="LANDROP - self-hosted cross-device file manager" />
+    <title>LANDROP</title>
+    <script>
+      // Applied before first paint so the theme is never repainted.
+      // §8: light is the default, so the OS preference is deliberately NOT
+      // auto-followed - only an explicit choice is remembered. "glass" is the
+      // opt-in third theme and is never reached by accident.
+      (function () {
+        // Every theme in THEMES (store/ui.ts) must appear here, or the one
+        // that is missing silently falls back to light on every reload.
+        var allowed = { light: 1, dark: 1, glass: 1, 'glass-dark': 1 };
+        try {
+          var stored = localStorage.getItem('landrop.theme');
+          document.documentElement.dataset.theme = allowed[stored] ? stored : 'light';
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
